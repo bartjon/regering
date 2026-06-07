@@ -33,6 +33,11 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 # --- configuration -----------------------------------------------------------
+DO_SPACES_KEY = "DO008R64LFTH7L7PAN77"
+DO_SPACES_SECRET = "5ir51cV1iVnvNfO+eJj5c2+g7EGxxpoQF5vtglb/VAA"
+DO_SPACES_REGION = "ams3"
+DO_SPACES_BUCKET = "sandbox-gen"
+
 LEGISLATURES = [54, 55, 56]          # which legislatures to sweep
 MAX_SITTING = 350                    # upper bound on sitting number per legislature
 URL_TMPL = "https://www.dekamer.be/doc/PCRI/html/{leg}/ip{sit:03d}x.html"
@@ -49,13 +54,13 @@ log = logging.getLogger("ingest")
 
 
 def spaces_client():
-    region = os.environ["DO_SPACES_REGION"]
+    region = os.environ.get("DO_SPACES_REGION", DO_SPACES_REGION)
     return boto3.client(
         "s3",
         region_name=region,
         endpoint_url=f"https://{region}.digitaloceanspaces.com",
-        aws_access_key_id=os.environ["DO_SPACES_KEY"],
-        aws_secret_access_key=os.environ["DO_SPACES_SECRET"],
+        aws_access_key_id=os.environ.get("DO_SPACES_KEY", DO_SPACES_KEY),
+        aws_secret_access_key=os.environ.get("DO_SPACES_SECRET", DO_SPACES_SECRET),
         config=Config(retries={"max_attempts": 3, "mode": "standard"}),
     )
 
@@ -90,7 +95,7 @@ def fetch(url):
 
 
 def main():
-    bucket = os.environ["DO_SPACES_BUCKET"]
+    bucket = os.environ.get("DO_SPACES_BUCKET", DO_SPACES_BUCKET)
     s3 = spaces_client()
     uploaded = skipped = missing = 0
 
